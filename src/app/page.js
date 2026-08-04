@@ -310,7 +310,7 @@ export default function Home() {
   };
 
   return (
-    <div className="flex flex-col h-screen w-screen bg-[#120626] text-purple-100 overflow-hidden font-sans p-2 sm:p-3 lg:p-4 gap-2 sm:gap-3 lg:gap-4">
+    <div className="flex flex-col h-[100dvh] w-full bg-[#120626] text-purple-100 overflow-hidden font-sans p-2 sm:p-3 lg:p-4 gap-2 sm:gap-3 lg:gap-4">
       {/* Fullscreen Loader on mount */}
       {dbLoading && (
         <div className="fixed inset-0 bg-[#0d041c]/95 z-50 flex flex-col items-center justify-center gap-4">
@@ -342,13 +342,13 @@ export default function Home() {
       <h1 className="sr-only">Thiên Cơ Bảng - Thiết Kế & Phác Thảo Cây Nâng Cấp Tower Defense Tiên Hiệp</h1>
 
       {/* Main Header */}
-      <header className="w-full glass-panel border-purple-900/60 rounded-xl px-4 lg:px-6 py-3 lg:py-4 flex items-center justify-between gap-3 select-none shrink-0 bg-purple-950/20">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-[#ffd700] to-amber-600 flex items-center justify-center text-xl lg:text-2xl shadow-[0_0_12px_var(--gold-glow)] shrink-0">
+      <header className="w-full glass-panel border-purple-900/60 rounded-xl px-3 lg:px-6 py-2.5 lg:py-4 flex items-center justify-between gap-2 lg:gap-3 select-none shrink-0 bg-purple-950/20">
+        <div className="flex items-center gap-2.5 lg:gap-3 min-w-0">
+          <div className="w-8 h-8 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-[#ffd700] to-amber-600 flex items-center justify-center text-lg lg:text-2xl shadow-[0_0_12px_var(--gold-glow)] shrink-0">
             🏮
           </div>
           <div className="min-w-0">
-            <div className="text-base lg:text-xl font-bold font-cinzel text-[#ffd700] text-gold-glow tracking-widest leading-none flex items-center gap-2">
+            <div className="text-sm lg:text-xl font-bold font-cinzel text-[#ffd700] text-gold-glow tracking-widest leading-none flex items-center gap-2">
               <span>THIÊN CƠ BẢNG</span>
               <span className="hidden sm:inline text-xs font-sans font-medium px-2 py-0.5 bg-purple-900/50 text-[#ffd700]/70 border border-[#ffd700]/10 rounded-full">Bản Thử Nghiệm</span>
             </div>
@@ -359,7 +359,7 @@ export default function Home() {
         </div>
 
         {/* Global Toolbar buttons */}
-        <div className="flex items-center gap-1.5 lg:gap-2.5 shrink-0">
+        <div className="flex items-center gap-1 lg:gap-2.5 shrink-0">
           <button
             id="btn-save-db"
             onClick={handleSaveToDB}
@@ -404,7 +404,7 @@ export default function Home() {
       </header>
 
       {/* Main Content Workspace Layout */}
-      <section className="flex-1 flex gap-3 lg:gap-4 min-h-0 w-full">
+      <section className="flex-1 flex gap-3 lg:gap-4 min-h-0 w-full overflow-hidden">
 
         {/* Left Side: Tree View — always visible on lg+, controlled by tab on mobile */}
         <div className={`${
@@ -428,6 +428,7 @@ export default function Home() {
             skills={skills}
             selectedSkillId={selectedSkillId}
             onSelectSkill={handleSelectSkill}
+            activeTab={activeTab}
           />
         </div>
 
@@ -439,30 +440,31 @@ export default function Home() {
             skills={skills}
             selectedSkillId={selectedSkillId}
             onUpdateSkill={handleUpdateSkill}
+            onBack={() => setActiveTab('diagram')}
           />
         </div>
 
       </section>
 
       {/* Mobile Bottom Navigation Bar — hidden on lg+ */}
-      <nav className="lg:hidden shrink-0 glass-panel border-purple-900/60 rounded-xl overflow-hidden">
+      <nav className="lg:hidden shrink-0 glass-panel border-purple-900/60 rounded-xl overflow-hidden bg-[#0d041c]/90 backdrop-blur-md shadow-2xl z-30">
         <div className="grid grid-cols-3">
           {[
             { key: 'tree',    icon: '📜', label: 'Danh Sách' },
-            { key: 'diagram', icon: '🗺️',  label: 'Sơ Đồ'    },
+            { key: 'diagram', icon: '🗺️',  label: 'Sơ Đồ Cây' },
             { key: 'form',    icon: '🛠️', label: 'Thông Số'  },
           ].map(({ key, icon, label }) => (
             <button
               key={key}
               onClick={() => setActiveTab(key)}
-              className={`flex flex-col items-center gap-1 py-3 text-xs font-semibold transition-all duration-200 cursor-pointer select-none border-r last:border-r-0 border-purple-900/40 ${
+              className={`flex flex-col items-center gap-0.5 py-2.5 text-xs font-semibold transition-all duration-200 cursor-pointer select-none border-r last:border-r-0 border-purple-900/40 ${
                 activeTab === key
-                  ? 'bg-purple-900/60 text-[#ffd700]'
-                  : 'bg-transparent text-purple-400 hover:text-purple-200 hover:bg-purple-900/20'
+                  ? 'bg-purple-900/70 text-[#ffd700]'
+                  : 'bg-transparent text-purple-300 hover:text-purple-100 hover:bg-purple-900/20'
               }`}
             >
-              <span className="text-xl">{icon}</span>
-              <span className="tracking-wide">{label}</span>
+              <span className="text-lg">{icon}</span>
+              <span className="tracking-wide text-[11px] font-sans">{label}</span>
               {activeTab === key && (
                 <span className="w-8 h-0.5 bg-[#ffd700] rounded-full shadow-[0_0_6px_var(--gold-glow)]"></span>
               )}

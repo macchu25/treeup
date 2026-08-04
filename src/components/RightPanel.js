@@ -21,12 +21,20 @@ const EMOJI_PRESETS = [
   '🌲', '⛰️', '🌊', '🌾', '🌟', '💥', '💀', '🍀'
 ];
 
-export default function RightPanel({ skills, selectedSkillId, onUpdateSkill }) {
+export default function RightPanel({ skills, selectedSkillId, onUpdateSkill, onBack }) {
   const selectedSkill = skills.find(s => s.id === selectedSkillId);
 
   if (!selectedSkill) {
     return (
-      <aside className="w-full lg:w-80 flex flex-col h-full glass-panel border-purple-900/60 rounded-xl justify-center items-center p-6 text-center select-none">
+      <aside className="w-full lg:w-80 flex flex-col h-full glass-panel border-purple-900/60 rounded-xl justify-center items-center p-6 text-center select-none relative">
+        {onBack && (
+          <button
+            onClick={onBack}
+            className="lg:hidden absolute top-3 left-3 flex items-center gap-1 px-3 py-1.5 bg-purple-900/60 hover:bg-purple-800 border border-purple-500/40 text-[#ffd700] rounded-lg text-xs font-semibold cursor-pointer shadow"
+          >
+            <span>←</span> Quay lại sơ đồ
+          </button>
+        )}
         <div className="w-20 h-20 rounded-full bg-purple-950/40 border border-purple-800/40 flex items-center justify-center text-4xl mb-4 animate-pulse">
           🏮
         </div>
@@ -191,10 +199,18 @@ ${levelEffectsText || '  (Chưa thiết lập hiệu quả từng cấp)'}
   return (
     <aside className="w-full lg:w-80 flex flex-col h-full glass-panel border-purple-900/60 rounded-xl overflow-hidden">
       {/* Form Header */}
-      <div className="p-4 border-b border-purple-900/60 bg-purple-950/30">
-        <h2 className="text-[#ffd700] font-cinzel font-bold text-lg tracking-wider flex items-center gap-2">
-          <span>🛠️</span> ĐIỀU CHỈNH LINH KỸ
+      <div className="p-3 lg:p-4 border-b border-purple-900/60 bg-purple-950/40 flex items-center justify-between gap-2 shrink-0">
+        <h2 className="text-[#ffd700] font-cinzel font-bold text-base lg:text-lg tracking-wider flex items-center gap-2 truncate">
+          <span>🛠️</span> <span className="truncate">ĐIỀU CHỈNH LINH KỸ</span>
         </h2>
+        {onBack && (
+          <button
+            onClick={onBack}
+            className="lg:hidden flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-purple-900 to-indigo-900 hover:from-purple-800 hover:to-indigo-800 border border-[#ffd700]/40 text-[#ffd700] rounded-lg text-xs font-bold shrink-0 cursor-pointer shadow-[0_0_8px_rgba(255,215,0,0.3)] transition-all"
+          >
+            <span>←</span> Quay lại sơ đồ
+          </button>
+        )}
       </div>
 
       {/* Form Container */}

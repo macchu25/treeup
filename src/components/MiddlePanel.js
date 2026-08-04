@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 
-export default function MiddlePanel({ skills, selectedSkillId, onSelectSkill }) {
+export default function MiddlePanel({ skills, selectedSkillId, onSelectSkill, activeTab }) {
   const containerRef = useRef(null);
   const [lines, setLines] = useState([]);
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
@@ -15,8 +15,8 @@ export default function MiddlePanel({ skills, selectedSkillId, onSelectSkill }) 
     
     // Set SVG canvas size to match the scrollable content area
     setCanvasSize({
-      width: container.scrollWidth,
-      height: container.scrollHeight
+      width: Math.max(container.scrollWidth, containerRect.width),
+      height: Math.max(container.scrollHeight, containerRect.height)
     });
 
     const newLines = [];
@@ -58,14 +58,14 @@ export default function MiddlePanel({ skills, selectedSkillId, onSelectSkill }) 
     setLines(newLines);
   };
 
-  // Recalculate on changes and window resizing
+  // Recalculate on changes, activeTab switch, and window resizing
   useEffect(() => {
     recalculateLines();
     
     // Multiple timeouts to ensure dynamic elements have fully rendered and calculated
     const t1 = setTimeout(recalculateLines, 50);
-    const t2 = setTimeout(recalculateLines, 250);
-    const t3 = setTimeout(recalculateLines, 600);
+    const t2 = setTimeout(recalculateLines, 200);
+    const t3 = setTimeout(recalculateLines, 500);
 
     window.addEventListener('resize', recalculateLines);
     
@@ -75,23 +75,23 @@ export default function MiddlePanel({ skills, selectedSkillId, onSelectSkill }) 
       clearTimeout(t3);
       window.removeEventListener('resize', recalculateLines);
     };
-  }, [skills, selectedSkillId]);
+  }, [skills, selectedSkillId, activeTab]);
 
   return (
     <main className="flex-1 flex flex-col h-full glass-panel border-purple-900/60 rounded-xl overflow-hidden relative">
       {/* Board Header */}
-      <div className="p-4 border-b border-purple-900/60 bg-purple-950/30 flex items-center justify-between">
+      <div className="p-3 lg:p-4 border-b border-purple-900/60 bg-purple-950/30 flex items-center justify-between shrink-0">
         <div>
-          <h1 className="text-[#ffd700] font-cinzel font-bold text-xl tracking-wider text-gold-glow flex items-center gap-2">
+          <h1 className="text-[#ffd700] font-cinzel font-bold text-base lg:text-xl tracking-wider text-gold-glow flex items-center gap-2">
             <span>🌌</span> THIÊN CƠ TRẬN PHÁP SƠ ĐỒ
           </h1>
-          <p className="text-[11px] text-purple-300 font-sans mt-0.5">
+          <p className="text-[10px] lg:text-[11px] text-purple-300 font-sans mt-0.5">
             Trực quan hóa lộ trình tu vi linh kỹ phòng ngự và tương tác liên kết
           </p>
         </div>
-        <div className="flex items-center gap-3 text-xs text-purple-300">
+        <div className="hidden sm:flex items-center gap-3 text-xs text-purple-300">
           <span className="flex items-center gap-1.5">
-            <span className="w-3 h-0.5 bg-purple-500/70 inline-block"></span> Liên kết
+            <span className="w-3 h-0.5 bg-purple-400 inline-block"></span> Liên kết
           </span>
           <span className="flex items-center gap-1.5 text-[#ffd700]">
             <span className="w-3 h-0.5 bg-[#ffd700] inline-block shadow-[0_0_8px_#ffd700]"></span> Đang chọn
@@ -109,15 +109,15 @@ export default function MiddlePanel({ skills, selectedSkillId, onSelectSkill }) 
         {/* SVG connection paths overlay */}
         <svg 
           id="svg-connections"
-          className="absolute top-0 left-0 pointer-events-none z-0"
-          style={{ width: canvasSize.width, height: canvasSize.height }}
+          className="absolute top-0 left-0 pointer-events-none z-0 overflow-visible"
+          style={{ width: canvasSize.width || '100%', height: canvasSize.height || '100%' }}
         >
           <defs>
             <marker id="arrow-purple" markerWidth="6" markerHeight="6" refX="3" refY="5" orient="auto">
-              <polygon points="0,0 3,5 6,0" fill="rgba(168, 85, 247, 0.4)" />
+              <polygon points="0,0 3,5 6,0" fill="rgba(216, 180, 254, 0.7)" />
             </marker>
             <marker id="arrow-gold" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto">
-              <polygon points="0,0 4,6 8,0" fill="#ffd700" className="drop-shadow-[0_0_3px_rgba(255,215,0,0.5)]" />
+              <polygon points="0,0 4,6 8,0" fill="#ffd700" className="drop-shadow-[0_0_3px_rgba(255,215,0,0.8)]" />
             </marker>
           </defs>
           
@@ -126,12 +126,14 @@ export default function MiddlePanel({ skills, selectedSkillId, onSelectSkill }) 
               key={line.id}
               d={line.path}
               fill="none"
-              stroke={line.isHighlighted ? '#ffd700' : 'rgba(168, 85, 247, 0.25)'}
-              strokeWidth={line.isHighlighted ? 3 : 2}
-              strokeDasharray={line.isHighlighted ? 'none' : '4 4'}
+              stroke={line.isHighlighted ? '#ffd700' : 'rgba(216, 180, 254, 0.65)'}
+              strokeWidth={line.isHighlighted ? 3.5 : 2.5}
+              strokeDasharray={line.isHighlighted ? 'none' : '5 4'}
               className={line.isHighlighted ? 'transition-all duration-300' : ''}
               style={{
-                filter: line.isHighlighted ? 'drop-shadow(0px 0px 4px rgba(255, 215, 0, 0.6))' : 'none'
+                filter: line.isHighlighted 
+                  ? 'drop-shadow(0px 0px 6px rgba(255, 215, 0, 0.8))' 
+                  : 'drop-shadow(0px 0px 2px rgba(168, 85, 247, 0.4))'
               }}
             />
           ))}
@@ -142,7 +144,7 @@ export default function MiddlePanel({ skills, selectedSkillId, onSelectSkill }) 
           const tierSkills = skills.filter(s => (Number(s.tier) || 1) === tierNum);
           
           return (
-            <div key={tierNum} className="relative z-10 flex flex-col gap-3">
+            <div key={tierNum} className="relative z-10 flex flex-col gap-3 min-w-max">
               {/* Tier Divider Row */}
               <div className="flex items-center gap-4 mb-2">
                 <span className="font-cinzel text-xs font-bold tracking-widest text-[#ffd700]/70 bg-purple-950/60 border border-[#ffd700]/20 px-3 py-1 rounded-md shadow-inner flex items-center gap-1.5">
@@ -151,8 +153,8 @@ export default function MiddlePanel({ skills, selectedSkillId, onSelectSkill }) 
                 <div className="flex-1 h-[1px] bg-gradient-to-r from-purple-900/40 via-purple-500/20 to-transparent"></div>
               </div>
 
-              {/* Skills container in this tier */}
-              <div className="flex flex-wrap items-center justify-center gap-4 lg:gap-8 pl-6 lg:pl-12 min-h-[90px]">
+              {/* Skills container in this tier — flex-nowrap min-w-max guarantees no vertical wrapping inside tiers */}
+              <div className="inline-flex flex-nowrap items-center justify-start sm:justify-center gap-4 lg:gap-8 px-4 lg:pl-12 min-h-[90px] min-w-max">
                 {tierSkills.length > 0 ? (
                   tierSkills.map((skill) => {
                     const isSelected = selectedSkillId === skill.id;
